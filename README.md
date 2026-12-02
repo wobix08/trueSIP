@@ -11,6 +11,10 @@ Schlankes Windows-Softphone für SIP-Konten. Getestet an einem Telekom-Privatans
 - **Automatische Mikrofonlautstärke**, Anrufjournal, Kontakte, Halten, Wählen per Tastenfeld.
 - Läuft auf dem in Windows 10/11 eingebauten .NET Framework 4.8, eine einzelne EXE ohne Installation.
 
+## Andere SIP-Anbieter
+
+Die Einstellungen sind ab Werk für die Telekom vorbelegt: Domain und Registrar `tel.t-online.de`, STUN-Server `stun.t-online.de`. Bei einem anderen Anbieter dessen Werte eintragen. Für STUN den Server des Anbieters nehmen; nennt er keinen, ein öffentlicher STUN-Server. Leer lassen nur, wenn der Anbieter es so vorsieht, sonst fehlt bei Gesprächen womöglich der Ton.
+
 ## Bauen
 
 Siehe [BAUEN.md](BAUEN.md). Die fertigen nativen DLLs liegen in `app/native/`, für Änderungen an der Oberfläche reicht `dotnet build -c Release` im Ordner `app`.
