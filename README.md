@@ -1,6 +1,6 @@
 # trueSIP
 
-Schlankes Windows-Softphone für einen SIP-Anschluss, gebaut für einen Telekom-Privatanschluss.
+Schlankes Windows-Softphone für SIP-Konten. Getestet an einem Telekom-Privatanschluss; die Rufnummernaufbereitung ist auf deutsche Nummern (+49) ausgelegt.
 
 ![Vorschau](vorschau.png)
 
