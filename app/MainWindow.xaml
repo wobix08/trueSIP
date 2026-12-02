@@ -52,7 +52,7 @@
      <Button Grid.Column="2" Style="{StaticResource Chrome}" Click="ConCall_Click" AutomationProperties.Name="Anrufen" Foreground="{DynamicResource AccText}"><TextBlock Text="&#xE717;" Style="{StaticResource Icon}"/></Button></Grid></DataTemplate></ListBox.ItemTemplate></ListBox></Grid>
   </DockPanel>
 
-  <ScrollViewer x:Name="PageSettings" AutomationProperties.AutomationId="PageSettings" Grid.Row="1" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Padding="22,0,18,24">
+  <ScrollViewer x:Name="PageSettings" AutomationProperties.AutomationId="PageSettings" Grid.Row="1" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Margin="12,0" Padding="10,0,6,24">
    <StackPanel Margin="0,0,0,24">
     <TextBlock Text="Konto" Style="{StaticResource H}" Margin="0,8,0,2"/>
     <TextBlock Text="Rufnummer" Style="{StaticResource Lbl}"/><TextBox x:Name="SNumber" AutomationProperties.AutomationId="SNumber" Tag="+49…"/>
