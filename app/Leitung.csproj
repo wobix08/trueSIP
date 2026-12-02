@@ -1,0 +1,74 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- .NET Framework 4.8 ist in Windows 10/11 eingebaut: keine Laufzeit mitliefern. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>LeitungApp</RootNamespace>
+    <AssemblyName>trueSIP</AssemblyName>
+    <ApplicationIcon>leitung.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <PlatformTarget>x64</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <SatelliteResourceLanguages>de</SatelliteResourceLanguages>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <DebugType>none</DebugType>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);WFO0003;CA1416</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="NAudio" Version="2.2.1" />
+    <PackageReference Include="System.Text.Json" Version="8.0.5" />
+    <PackageReference Include="PolySharp" Version="1.15.0" PrivateAssets="all" />
+    <Reference Include="System.Security" />
+    <Reference Include="System.Net.Http" />
+    <Resource Include="leitung.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+    <Using Remove="System.Net.Http" />
+  </ItemGroup>
+
+  <!-- Alle DLLs (eigene native und NuGet) gepackt in die EXE legen; Deps.cs packt sie beim Start aus. -->
+  <UsingTask TaskName="GzipFiles" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Files ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
+      <OutDir ParameterType="System.String" Required="true" />
+      <Result ParameterType="Microsoft.Build.Framework.ITaskItem[]" Output="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.IO.Compression" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        Directory.CreateDirectory(OutDir);
+        var res = new System.Collections.Generic.List<ITaskItem>();
+        foreach (var f in Files)
+        {
+            string src = f.GetMetadata("FullPath"), dst = Path.Combine(OutDir, Path.GetFileName(src) + ".gz");
+            if (!File.Exists(dst) || File.GetLastWriteTimeUtc(dst) < File.GetLastWriteTimeUtc(src))
+                using (var i = File.OpenRead(src)) using (var o = File.Create(dst)) using (var z = new GZipStream(o, CompressionLevel.Optimal)) i.CopyTo(z);
+            var it = new Microsoft.Build.Utilities.TaskItem(dst); it.SetMetadata("LogicalName", "dep/" + Path.GetFileName(src)); res.Add(it);
+        }
+        Result = res.ToArray();
+      ]]></Code>
+    </Task>
+  </UsingTask>
+  <Target Name="EmbedDeps" AfterTargets="ResolveAssemblyReferences" BeforeTargets="PrepareResources">
+    <ItemGroup>
+      <_Dep Include="native\*.dll" />
+      <_Dep Include="@(ReferenceCopyLocalPaths)" Condition="'%(Extension)' == '.dll'" />
+    </ItemGroup>
+    <GzipFiles Files="@(_Dep)" OutDir="$(IntermediateOutputPath)dep">
+      <Output TaskParameter="Result" ItemName="_DepGz" />
+    </GzipFiles>
+    <ItemGroup>
+      <EmbeddedResource Include="@(_DepGz)" />
+      <ReferenceCopyLocalPaths Remove="@(ReferenceCopyLocalPaths)" />
+    </ItemGroup>
+  </Target>
+</Project>

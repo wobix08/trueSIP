@@ -1,0 +1,10 @@
+#define PJMEDIA_AUDIO_DEV_HAS_WASAPI 1
+#define PJMEDIA_AUDIO_DEV_HAS_WMME   1
+#define PJMEDIA_HAS_WEBRTC_AEC3      1
+#define PJMEDIA_HAS_VIDEO            0
+#define PJSUA_MAX_CALLS              4
+#define PJSUA_MAX_ACC                8
+#define PJMEDIA_SRTP_HAS_DTLS        0
+#define PJ_LOG_MAX_LEVEL             5
+#define PJSIP_MAX_PKT_LEN            8000
+#define PJMEDIA_RTP_PT_TELEPHONE_EVENTS 101

@@ -1,0 +1,145 @@
+<Window x:Class="LeitungApp.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:l="clr-namespace:LeitungApp"
+ Title="trueSIP" Width="400" Height="740" MinWidth="380" MinHeight="680" Background="{DynamicResource Bg}" WindowStyle="None" Icon="leitung.ico" UseLayoutRounding="True">
+ <WindowChrome.WindowChrome><WindowChrome CaptionHeight="46" ResizeBorderThickness="6" GlassFrameThickness="0,0,0,1" CornerRadius="0" UseAeroCaptionButtons="False"/></WindowChrome.WindowChrome>
+ <Grid x:Name="Root">
+  <Grid.RowDefinitions><RowDefinition Height="46"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <DockPanel Margin="18,0,6,0">
+   <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" WindowChrome.IsHitTestVisibleInChrome="True" VerticalAlignment="Center">
+    <Button Style="{StaticResource Chrome}" Click="Min_Click" AutomationProperties.Name="Minimieren"><TextBlock Text="&#xE921;" Style="{StaticResource Icon}" FontSize="10"/></Button>
+    <Button Style="{StaticResource Chrome}" Click="Close_Click" AutomationProperties.Name="In den Infobereich schließen"><TextBlock Text="&#xE8BB;" Style="{StaticResource Icon}" FontSize="10"/></Button>
+   </StackPanel>
+   <Ellipse x:Name="Dot" Width="9" Height="9" VerticalAlignment="Center" Fill="{DynamicResource Dim}"/>
+   <TextBlock x:Name="Status" AutomationProperties.AutomationId="Status" Margin="10,0" VerticalAlignment="Center" FontSize="13" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Dim}"/>
+  </DockPanel>
+
+  <Grid x:Name="PageDial" Grid.Row="1" Margin="18,0">
+   <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+   <StackPanel VerticalAlignment="Center">
+    <TextBox x:Name="DialBox" AutomationProperties.AutomationId="DialBox" AutomationProperties.Name="Rufnummer" FontSize="34" FontFamily="{StaticResource Big}" Background="Transparent" TextAlignment="Center" TextChanged="Dial_Changed" KeyDown="Dial_Key">
+     <TextBox.Template><ControlTemplate TargetType="TextBox"><ScrollViewer x:Name="PART_ContentHost" HorizontalScrollBarVisibility="Hidden"/></ControlTemplate></TextBox.Template></TextBox>
+    <TextBlock x:Name="DialHint" HorizontalAlignment="Center" Foreground="{DynamicResource Dim}" Text="Nummer oder Name eingeben" TextTrimming="CharacterEllipsis"/>
+    <ListBox x:Name="DialMatches" MaxHeight="132" Margin="0,8,0,0" Visibility="Collapsed" PreviewMouseLeftButtonUp="DialMatch_Click"><ListBox.ItemTemplate><DataTemplate><DockPanel><TextBlock DockPanel.Dock="Right" Text="{Binding Number}" Foreground="{DynamicResource Dim}"/><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/></DockPanel></DataTemplate></ListBox.ItemTemplate></ListBox>
+   </StackPanel>
+   <UniformGrid x:Name="Keys" Grid.Row="1" Columns="3" HorizontalAlignment="Center"/>
+   <Grid Grid.Row="2" Margin="0,8,0,18" HorizontalAlignment="Center" Width="282">
+    <Button x:Name="CallBtn" AutomationProperties.AutomationId="CallBtn" AutomationProperties.Name="Anrufen" Style="{StaticResource Round}" Width="72" Height="72" Background="{DynamicResource Acc}" Foreground="{DynamicResource AccFg}" Click="Call_Click"><TextBlock Text="&#xE717;" Style="{StaticResource Icon}" FontSize="25"/></Button>
+    <Button HorizontalAlignment="Right" Margin="0,0,15,0" Style="{StaticResource Chrome}" Width="64" Height="64" Click="Back_Click" AutomationProperties.Name="Letzte Ziffer löschen"><TextBlock Text="&#xE750;" Style="{StaticResource Icon}" FontSize="19"/></Button>
+   </Grid>
+  </Grid>
+
+  <DockPanel x:Name="PageLog" Grid.Row="1" Margin="12,0" Visibility="Collapsed">
+   <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="8,6,8,10">
+    <RadioButton x:Name="FltAll" Style="{StaticResource Chip}" GroupName="f" IsChecked="True" Content="Alle" Checked="Filter_Changed"/><RadioButton x:Name="FltMissed" Style="{StaticResource Chip}" GroupName="f" Content="Verpasst" Checked="Filter_Changed"/><RadioButton x:Name="FltOut" Style="{StaticResource Chip}" GroupName="f" Content="Gewählt" Checked="Filter_Changed"/><RadioButton x:Name="FltIn" Style="{StaticResource Chip}" GroupName="f" Content="Angenommen" Checked="Filter_Changed"/>
+   </StackPanel>
+   <Grid><TextBlock x:Name="LogEmpty" Text="Noch keine Anrufe. Hier landet alles, was rein- und rausgeht." TextWrapping="Wrap" TextAlignment="Center" Width="220" Foreground="{DynamicResource Dim}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+   <ListBox x:Name="LogList" AutomationProperties.AutomationId="LogList" MouseDoubleClick="Log_Double" ContextMenuOpening="Log_Menu" KeyDown="Log_Key">
+    <ListBox.ContextMenu><ContextMenu/></ListBox.ContextMenu>
+    <ListBox.ItemTemplate><DataTemplate><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="34"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <TextBlock Text="{Binding Icon}" FontFamily="{StaticResource Ico}" FontSize="16" Foreground="{Binding Tint}" VerticalAlignment="Center"/>
+      <StackPanel Grid.Column="1"><TextBlock Text="{Binding Title}" FontSize="14.5" FontWeight="SemiBold" Foreground="{Binding TitleTint}" TextTrimming="CharacterEllipsis"/><TextBlock Text="{Binding Sub}" FontSize="12.5" Foreground="{DynamicResource Dim}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/></StackPanel>
+      <StackPanel Grid.Column="2" Margin="10,0,0,0"><TextBlock Text="{Binding Time}" FontSize="12.5" Foreground="{DynamicResource Dim}" HorizontalAlignment="Right"/><TextBlock Text="{Binding Dur}" FontSize="12.5" Foreground="{DynamicResource Dim}" HorizontalAlignment="Right" Margin="0,2,0,0"/></StackPanel>
+     </Grid></DataTemplate></ListBox.ItemTemplate></ListBox></Grid>
+  </DockPanel>
+
+  <DockPanel x:Name="PageContacts" Grid.Row="1" Margin="12,0" Visibility="Collapsed">
+   <DockPanel DockPanel.Dock="Top" Margin="8,6,8,10"><Button DockPanel.Dock="Right" Style="{StaticResource Primary}" Margin="8,0,0,0" Padding="15,10" Click="NewContact_Click" Content="Neu" AutomationProperties.AutomationId="NewContact"/><TextBox x:Name="Search" Tag="Kontakte suchen" AutomationProperties.Name="Kontakte suchen" TextChanged="Search_Changed"/></DockPanel>
+   <Grid><TextBlock x:Name="ConEmpty" TextWrapping="Wrap" TextAlignment="Center" Width="230" Foreground="{DynamicResource Dim}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+   <ListBox x:Name="ConList" AutomationProperties.AutomationId="ConList" MouseDoubleClick="Con_Double" ContextMenuOpening="Con_Menu" KeyDown="Con_Key">
+    <ListBox.ContextMenu><ContextMenu/></ListBox.ContextMenu>
+    <ListBox.ItemTemplate><DataTemplate><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="50"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+     <Border Width="38" Height="38" CornerRadius="19" Background="{DynamicResource Hover}" HorizontalAlignment="Left"><TextBlock Text="{Binding Initials}" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+     <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding Name}" FontSize="14.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/><TextBlock Text="{Binding Sub}" FontSize="12.5" Foreground="{DynamicResource Dim}" TextTrimming="CharacterEllipsis"/></StackPanel>
+     <Button Grid.Column="2" Style="{StaticResource Chrome}" Click="ConCall_Click" AutomationProperties.Name="Anrufen" Foreground="{DynamicResource AccText}"><TextBlock Text="&#xE717;" Style="{StaticResource Icon}"/></Button></Grid></DataTemplate></ListBox.ItemTemplate></ListBox></Grid>
+  </DockPanel>
+
+  <ScrollViewer x:Name="PageSettings" AutomationProperties.AutomationId="PageSettings" Grid.Row="1" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" Padding="22,0,18,24">
+   <StackPanel Margin="0,0,0,24">
+    <TextBlock Text="Konto" Style="{StaticResource H}" Margin="0,8,0,2"/>
+    <TextBlock Text="Rufnummer" Style="{StaticResource Lbl}"/><TextBox x:Name="SNumber" AutomationProperties.AutomationId="SNumber" Tag="+49…"/>
+    <TextBlock Text="Login (Zugangsnummer oder Telekom-E-Mail)" Style="{StaticResource Lbl}"/><TextBox x:Name="SAuth" AutomationProperties.AutomationId="SAuth"/>
+    <TextBlock Text="Persönliches Kennwort" Style="{StaticResource Lbl}"/><PasswordBox x:Name="SPass" AutomationProperties.AutomationId="SPass"/>
+    <TextBlock Text="Angezeigter Name (freiwillig)" Style="{StaticResource Lbl}"/><TextBox x:Name="SDisplay"/>
+    <CheckBox x:Name="SAdv" Content="Servereinstellungen zeigen" Checked="Adv_Click" Unchecked="Adv_Click"/>
+    <StackPanel x:Name="Adv" Visibility="Collapsed">
+     <TextBlock Text="Domain" Style="{StaticResource Lbl}"/><TextBox x:Name="SDomain"/>
+     <TextBlock Text="Registrar" Style="{StaticResource Lbl}"/><TextBox x:Name="SReg"/>
+     <TextBlock Text="Proxy (leer = wie Registrar)" Style="{StaticResource Lbl}"/><TextBox x:Name="SProxy"/>
+     <TextBlock Text="STUN-Server (leer = private Adresse, wie PhonerLite)" Style="{StaticResource Lbl}"/><TextBox x:Name="SStun"/>
+     <TextBlock Text="Registrierungsintervall in Sekunden" Style="{StaticResource Lbl}"/><TextBox x:Name="SInt"/>
+     <TextBlock Text="Transport" Style="{StaticResource Lbl}"/><ComboBox x:Name="STrans"><ComboBoxItem>UDP</ComboBoxItem><ComboBoxItem>TCP</ComboBoxItem><ComboBoxItem>TLS</ComboBoxItem></ComboBox>
+     <TextBlock Text="Verschlüsselte Sprache (SRTP)" Style="{StaticResource Lbl}"/><ComboBox x:Name="SSrtp"><ComboBoxItem>Aus</ComboBoxItem><ComboBoxItem>Optional</ComboBoxItem><ComboBoxItem>Pflicht</ComboBoxItem></ComboBox>
+    </StackPanel>
+    <Button x:Name="SSave" AutomationProperties.AutomationId="SSave" Style="{StaticResource Primary}" Margin="0,18,0,0" Padding="14,11" Content="Speichern und anmelden" Click="SaveAccount_Click"/>
+    <TextBlock x:Name="SMsg" AutomationProperties.AutomationId="SMsg" Style="{StaticResource Lbl}"/>
+
+    <TextBlock Text="Ton im Gespräch" Style="{StaticResource H}"/>
+    <TextBlock Text="Mikrofon" Style="{StaticResource Lbl}"/><ComboBox x:Name="SRec" SelectionChanged="Audio_Changed"/>
+    <TextBlock Text="Kopfhörer" Style="{StaticResource Lbl}"/><ComboBox x:Name="SPlay" SelectionChanged="Audio_Changed"/>
+    <CheckBox x:Name="SEcho" Content="Echounterdrückung" Checked="Audio_Click" Unchecked="Audio_Click"/>
+
+    <TextBlock Text="Geräuschfilter" Style="{StaticResource H}"/>
+    <TextBlock Text="Nimmt Tastatur und andere Geräusche aus deinem Mikrofon. Der Wechsel wirkt sofort, auch mitten im Gespräch." Style="{StaticResource Lbl}" Margin="2,4,0,10"/>
+    <StackPanel Orientation="Horizontal"><RadioButton x:Name="N3" AutomationProperties.AutomationId="N3" GroupName="n" Style="{StaticResource Chip}" Content="Kombi" Checked="Noise_Changed"/><RadioButton x:Name="N2" AutomationProperties.AutomationId="N2" GroupName="n" Style="{StaticResource Chip}" Content="DeepFilter" Checked="Noise_Changed"/><RadioButton x:Name="N1" AutomationProperties.AutomationId="N1" GroupName="n" Style="{StaticResource Chip}" Content="RNNoise" Checked="Noise_Changed"/><RadioButton x:Name="N0" GroupName="n" Style="{StaticResource Chip}" Content="Aus" Checked="Noise_Changed"/></StackPanel>
+    <TextBlock Text="Stärke" Style="{StaticResource Lbl}"/>
+    <StackPanel Orientation="Horizontal"><RadioButton x:Name="G0" GroupName="g" Style="{StaticResource Chip}" Content="Sanft" Checked="Noise_Changed"/><RadioButton x:Name="G1" GroupName="g" Style="{StaticResource Chip}" Content="Mittel" Checked="Noise_Changed"/><RadioButton x:Name="G2" GroupName="g" Style="{StaticResource Chip}" Content="Voll" Checked="Noise_Changed"/></StackPanel>
+    <Border Background="{DynamicResource Card}" CornerRadius="14" Padding="16" Margin="0,16,0,0"><StackPanel>
+      <TextBlock Text="Mikrofontest" FontWeight="SemiBold"/>
+      <TextBlock x:Name="MicMsg" Text="Sprich und tipp 6 Sekunden lang. Danach kannst du die Filter im Vergleich anhören." TextWrapping="Wrap" Foreground="{DynamicResource Dim}" FontSize="12.5" Margin="0,4,0,12"/>
+      <l:WaveView x:Name="MicWave" Height="44" Margin="0,0,0,12"/>
+      <Button x:Name="MicRec" Style="{StaticResource Primary}" Content="Aufnehmen" Click="MicRec_Click"/>
+      <UniformGrid x:Name="MicPlay" Columns="2" Margin="-3,8,-3,0" IsEnabled="False"><Button Content="Original" Background="{DynamicResource Hover}" Margin="3" Padding="4,9" Click="MicRaw_Click"/><Button Content="RNNoise" Background="{DynamicResource Hover}" Margin="3" Padding="4,9" Click="MicRn_Click"/><Button Content="DeepFilter" Background="{DynamicResource Hover}" Margin="3" Padding="4,9" Click="MicDf_Click"/><Button Content="Kombi" Background="{DynamicResource Hover}" Margin="3" Padding="4,9" Click="MicMix_Click"/></UniformGrid>
+    </StackPanel></Border>
+
+    <TextBlock Text="Klingeln" Style="{StaticResource H}"/>
+    <TextBlock Text="Klingelt über" Style="{StaticResource Lbl}"/><ComboBox x:Name="SRing" SelectionChanged="Ring_Changed"/>
+    <TextBlock Text="Klingelton" Style="{StaticResource Lbl}"/><ComboBox x:Name="STone" SelectionChanged="Ring_Changed"/>
+    <TextBlock Text="Lautstärke" Style="{StaticResource Lbl}"/><Slider x:Name="SVol" Minimum="0" Maximum="100" LargeChange="10" ValueChanged="Vol_Changed"/>
+    <Button Content="Probe hören" Margin="0,8,0,0" Click="RingTest_Click"/>
+
+    <TextBlock Text="Rufnummernanzeige" Style="{StaticResource H}"/>
+    <TextBlock Text="Eigene Durchwahlen, die bei Umleitungen nie als Anrufer erscheinen sollen (mit Komma trennen)" Style="{StaticResource Lbl}"/><TextBox x:Name="SHide" AutomationProperties.AutomationId="SHide" LostFocus="Misc_Lost"/>
+    <TextBlock Text="Deine Ortsvorwahl (für Kontakte ohne Vorwahl)" Style="{StaticResource Lbl}"/><TextBox x:Name="SArea" LostFocus="Misc_Lost"/>
+
+    <TextBlock Text="Programm" Style="{StaticResource H}"/>
+    <CheckBox x:Name="SDark" AutomationProperties.AutomationId="SDark" Content="Dunkles Aussehen" Checked="Misc_Click" Unchecked="Misc_Click"/><CheckBox x:Name="SAuto" Content="Mit Windows starten" Checked="Auto_Click" Unchecked="Auto_Click"/>
+    <Button Content="Protokolle öffnen" Margin="0,16,0,0" Click="Logs_Click"/>
+   </StackPanel>
+  </ScrollViewer>
+
+  <Grid Grid.Row="2"><Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0"/>
+   <UniformGrid Columns="4" Margin="10,1,10,2"><RadioButton x:Name="NavDial" GroupName="nav" AutomationProperties.AutomationId="NavDial" Style="{StaticResource Nav}" Tag="&#xE75F;" Content="Wählen" IsChecked="True" Checked="Nav_Changed"/>
+    <Grid><RadioButton x:Name="NavLog" AutomationProperties.AutomationId="NavLog" GroupName="nav" Style="{StaticResource Nav}" Tag="&#xE81C;" Content="Journal" Checked="Nav_Changed"/><Border x:Name="Badge" Visibility="Collapsed" IsHitTestVisible="False" Background="{DynamicResource Red}" CornerRadius="9" MinWidth="18" Height="18" Padding="5,0" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="38,5,0,0"><TextBlock x:Name="BadgeT" FontSize="11" FontWeight="SemiBold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border></Grid>
+    <RadioButton x:Name="NavCon" GroupName="nav" AutomationProperties.AutomationId="NavCon" Style="{StaticResource Nav}" Tag="&#xE77B;" Content="Kontakte" Checked="Nav_Changed"/><RadioButton x:Name="NavSet" GroupName="nav" AutomationProperties.AutomationId="NavSet" Style="{StaticResource Nav}" Tag="&#xE713;" Content="Einstellungen" Checked="Nav_Changed"/></UniformGrid></Grid>
+
+  <Grid x:Name="CallView" Grid.Row="1" Grid.RowSpan="2" Background="{DynamicResource Bg}" Visibility="Collapsed">
+   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+   <Border x:Name="OtherCard" Visibility="Collapsed" Margin="18,6" Background="{DynamicResource Card}" CornerRadius="14" Padding="16,11"><DockPanel>
+     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal"><Button x:Name="OtherDecline" AutomationProperties.AutomationId="OtherDecline" Background="{DynamicResource Red}" Foreground="White" Content="Ablehnen" Margin="0,0,6,0" Click="OtherDecline_Click"/><Button x:Name="OtherBtn" AutomationProperties.AutomationId="OtherBtn" Style="{StaticResource Primary}" Click="Other_Click"/></StackPanel>
+     <StackPanel><TextBlock x:Name="OtherName" AutomationProperties.AutomationId="OtherName" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/><TextBlock x:Name="OtherState" FontSize="12.5" Foreground="{DynamicResource Dim}"/></StackPanel></DockPanel></Border>
+   <StackPanel x:Name="CInfo" Grid.Row="1" VerticalAlignment="Center" Margin="20,0">
+    <TextBlock x:Name="CName" AutomationProperties.AutomationId="CName" FontFamily="{StaticResource Big}" FontSize="30" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap"/>
+    <TextBlock x:Name="CNum" AutomationProperties.AutomationId="CNum" Foreground="{DynamicResource Dim}" FontSize="15" TextAlignment="Center" Margin="0,4,0,0"/>
+    <TextBlock x:Name="CDiv" AutomationProperties.AutomationId="CDiv" Foreground="{DynamicResource Dim}" FontSize="12.5" TextAlignment="Center" Margin="0,4,0,0"/>
+    <TextBlock x:Name="CState" AutomationProperties.AutomationId="CState" FontSize="17" TextAlignment="Center" Margin="0,18,0,0" Foreground="{DynamicResource AccText}" FontFamily="{StaticResource Big}"/>
+    <l:WaveView x:Name="CWave" Height="72" Margin="10,26,10,0"/>
+    <TextBlock x:Name="CFilter" AutomationProperties.AutomationId="CFilter" Foreground="{DynamicResource Dim}" FontSize="12.5" TextAlignment="Center" Margin="0,8,0,0"/>
+    <Grid x:Name="CVol" Margin="8,18,8,0"><Grid.ColumnDefinitions><ColumnDefinition Width="30"/><ColumnDefinition/><ColumnDefinition Width="58"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><Grid.RowDefinitions><RowDefinition Height="34"/><RowDefinition Height="34"/></Grid.RowDefinitions>
+     <TextBlock Text="&#xE720;" FontFamily="{StaticResource Ico}" FontSize="16" Foreground="{DynamicResource Dim}" VerticalAlignment="Center"/>
+     <Slider x:Name="VMic" AutomationProperties.AutomationId="VMic" AutomationProperties.Name="Mikrofonlautstärke" Grid.Column="1" Minimum="0" Maximum="400" SmallChange="5" LargeChange="20" IsMoveToPointEnabled="True" VerticalAlignment="Center" ValueChanged="Gain_Changed" PreviewMouseWheel="Gain_Wheel" MouseDoubleClick="Gain_Reset"/>
+     <TextBlock x:Name="VMicT" AutomationProperties.AutomationId="VMicT" Grid.Column="2" FontSize="12.5" Foreground="{DynamicResource Dim}" TextAlignment="Right" VerticalAlignment="Center"/>
+     <ToggleButton x:Name="VAuto" AutomationProperties.AutomationId="VAuto" Grid.Column="3" Margin="10,0,0,0" Content="Auto" Cursor="Hand" VerticalAlignment="Center" Checked="Auto_Gain" Unchecked="Auto_Gain" ToolTip="Gleicht deine Lautstärke für die Gegenseite automatisch an"><ToggleButton.Template><ControlTemplate TargetType="ToggleButton"><Border x:Name="b" CornerRadius="8" Padding="10,4" Background="{DynamicResource Card}"><TextBlock x:Name="t" Text="{TemplateBinding Content}" FontSize="12.5" Foreground="{DynamicResource Dim}"/></Border><ControlTemplate.Triggers><Trigger Property="IsChecked" Value="True"><Setter TargetName="b" Property="Background" Value="{DynamicResource Acc}"/><Setter TargetName="t" Property="Foreground" Value="{DynamicResource AccFg}"/></Trigger></ControlTemplate.Triggers></ControlTemplate></ToggleButton.Template></ToggleButton>
+     <TextBlock Grid.Row="1" Text="&#xE7F6;" FontFamily="{StaticResource Ico}" FontSize="16" Foreground="{DynamicResource Dim}" VerticalAlignment="Center"/>
+     <Slider x:Name="VSpk" AutomationProperties.AutomationId="VSpk" AutomationProperties.Name="Kopfhörerlautstärke" Grid.Row="1" Grid.Column="1" Minimum="0" Maximum="300" SmallChange="5" LargeChange="20" IsMoveToPointEnabled="True" VerticalAlignment="Center" ValueChanged="Gain_Changed" PreviewMouseWheel="Gain_Wheel" MouseDoubleClick="Gain_Reset"/>
+     <TextBlock x:Name="VSpkT" Grid.Row="1" Grid.Column="2" FontSize="12.5" Foreground="{DynamicResource Dim}" TextAlignment="Right" VerticalAlignment="Center"/>
+    </Grid>
+   </StackPanel>
+   <UniformGrid x:Name="CallKeys" Grid.Row="1" Columns="3" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" Background="{DynamicResource Bg}"/>
+   <UniformGrid x:Name="CTools" Grid.Row="2" Columns="4" Margin="18,0"/>
+   <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,22,0,30">
+    <Button x:Name="CAnswer" AutomationProperties.AutomationId="CAnswer" AutomationProperties.Name="Annehmen" Style="{StaticResource Round}" Width="72" Height="72" Margin="0,0,44,0" Background="{DynamicResource Acc}" Foreground="{DynamicResource AccFg}" Click="Answer_Click"><TextBlock Text="&#xE717;" Style="{StaticResource Icon}" FontSize="25"/></Button>
+    <Button x:Name="CHang" AutomationProperties.AutomationId="CHang" AutomationProperties.Name="Auflegen" Style="{StaticResource Round}" Width="72" Height="72" Background="{DynamicResource Red}" Foreground="White" Click="Hang_Click"><TextBlock Text="&#xE778;" Style="{StaticResource Icon}" FontSize="25"/></Button>
+   </StackPanel>
+  </Grid>
+  <Border x:Name="Toast" Grid.Row="1" VerticalAlignment="Bottom" Margin="18,0,18,14" Background="{DynamicResource Hover}" CornerRadius="12" Padding="16,12" Visibility="Collapsed"><TextBlock x:Name="ToastT" AutomationProperties.AutomationId="ToastT" TextWrapping="Wrap"/></Border>
+ </Grid>
+</Window>

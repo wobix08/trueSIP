@@ -1,0 +1,10 @@
+[package]
+name = "nsfilter"
+version = "0.1.0"
+edition = "2021"
+[lib]
+name = "nsfilter"
+crate-type = ["cdylib"]
+[dependencies]
+deep_filter = { path = "../libDF", default-features = false, features = ["tract", "default-model"] }
+ndarray = "^0.15"

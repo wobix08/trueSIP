@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.28)
+project(rnnoise C)
+set(R ${CMAKE_CURRENT_SOURCE_DIR}/../rnnoise)
+add_library(rnnoise STATIC ${R}/src/denoise.c ${R}/src/rnn.c ${R}/src/pitch.c ${R}/src/kiss_fft.c ${R}/src/celt_lpc.c ${R}/src/nnet.c ${R}/src/nnet_default.c ${R}/src/parse_lpcnet_weights.c ${R}/src/rnnoise_data.c ${R}/src/rnnoise_tables.c)
+target_include_directories(rnnoise PUBLIC ${R}/include PRIVATE ${R}/src)
+target_compile_definitions(rnnoise PRIVATE RNNOISE_BUILD _USE_MATH_DEFINES)
+target_compile_options(rnnoise PRIVATE /arch:AVX2 /O2 /fp:fast)
+set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreaded)

@@ -1,0 +1,14 @@
+# Build-Ausgaben
+app/bin/
+app/obj/
+**/target/
+*.exe
+
+# Private Notizen (persönliche Umgebung, Firmenanlage)
+CLAUDE.md
+KONZEPT-TELEFONANLAGE.md
+
+# Testreste
+test/@AutomationLog.txt
+__pycache__/
+*.wav
